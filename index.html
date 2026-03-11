@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>runtimebug - Software Development & Consulting</title>
+<meta name="description" content="I build reliable, scalable software for startups and businesses. Full-stack development, systems architecture, and technical consulting.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 32 32' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e12'/%3E%3Cellipse cx='16' cy='18' rx='6' ry='7.5' fill='%2336d6b5'/%3E%3Cline x1='16' y1='11' x2='16' y2='25.5' stroke='%230c0e12' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%2336d6b5'/%3E%3Ccircle cx='14.8' cy='9.5' r='0.9' fill='%230c0e12'/%3E%3Ccircle cx='17.2' cy='9.5' r='0.9' fill='%230c0e12'/%3E%3Cpath d='M14 7.5Q12 4 9.5 3.5' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M18 7.5Q20 4 22.5 3.5' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M10 14.5Q7.5 13 6 12' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 14.5Q24.5 13 26 12' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M10 18Q7 18 5.5 17.5' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 18Q25 18 26.5 17.5' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M10.5 22Q8 23 6.5 24' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M21.5 22Q24 23 25.5 24' stroke='%2336d6b5' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M14 15.5L12.5 18L14 20.5' stroke='%230c0e12' stroke-width='1' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M18 15.5L19.5 18L18 20.5' stroke='%230c0e12' stroke-width='1' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<script>
+  // Apply saved theme before render; otherwise use browser preference
+  (function(){
+    var s = localStorage.getItem('theme');
+    if (s) document.documentElement.classList.add(s);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: true },
+    theme: {
+      extend: {
+        colors: {
+          bg: 'var(--c-bg)',
+          surface: 'var(--c-surface)',
+          border: 'var(--c-border)',
+          'border-h': 'var(--c-border-h)',
+          primary: 'var(--c-primary)',
+          accent: 'var(--c-accent)',
+          muted: 'var(--c-muted)',
+          text: 'var(--c-text)',
+          'text-dim': 'var(--c-text-dim)',
+          warn: 'var(--c-warn)',
+          err: 'var(--c-err)',
+        },
+        fontFamily: {
+          mono: ['JetBrains Mono', 'monospace'],
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+        },
+      },
+    },
+  }
+</script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/bug-game.css">
+</head>
+<body class="bg-bg text-text font-sans antialiased overflow-x-hidden">
+
+<!-- Nav -->
+<nav class="fixed top-0 w-full z-40 backdrop-blur-md bg-bg/80 border-b border-border">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#" class="cursor-pointer font-mono font-bold text-lg text-primary tracking-tight group">
+      <span class="text-muted group-hover:text-text-dim transition-colors duration-100">&gt;_</span>
+      runtime<span class="text-err glitch" data-text="bug">bug</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 font-mono text-sm text-muted">
+      <a href="#services" class="cursor-pointer hover:text-primary transition-colors duration-100">.services()</a>
+      <a href="#work" class="cursor-pointer hover:text-primary transition-colors duration-100">.work()</a>
+      <a href="#about" class="cursor-pointer hover:text-primary transition-colors duration-100">.about()</a>
+      <a href="#contact" class="cursor-pointer hover:text-primary transition-colors duration-100">.hire()</a>
+      <button id="theme" class="cursor-pointer theme-pill" aria-label="Toggle theme"><span class="dot"></span></button>
+    </div>
+    <div class="flex items-center gap-3 md:hidden">
+      <button id="theme-m" class="cursor-pointer theme-pill" aria-label="Toggle theme"><span class="dot"></span></button>
+      <button id="menu-btn" class="cursor-pointer text-muted hover:text-primary transition-colors duration-100">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden border-t border-border bg-bg/95 backdrop-blur-md">
+    <div class="flex flex-col px-6 py-4 gap-4 font-mono text-sm text-muted">
+      <a href="#services" class="cursor-pointer hover:text-primary transition-colors duration-100">.services()</a>
+      <a href="#work" class="cursor-pointer hover:text-primary transition-colors duration-100">.work()</a>
+      <a href="#about" class="cursor-pointer hover:text-primary transition-colors duration-100">.about()</a>
+      <a href="#contact" class="cursor-pointer hover:text-primary transition-colors duration-100">.hire()</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center justify-center px-6 pt-20">
+  <div class="absolute inset-0 grid-bg"></div>
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div><div class="particle p4"></div>
+  </div>
+
+  <div class="relative z-10 max-w-4xl mx-auto text-center">
+    <!-- Availability badge -->
+    <div class="fi inline-flex items-center gap-2 px-4 py-1.5 bg-[rgba(var(--c-primary-rgb),.08)] border border-[rgba(var(--c-primary-rgb),.25)] rounded-full font-mono text-xs text-primary mb-8">
+      <span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></span>
+      Available for new projects
+    </div>
+
+    <!-- Terminal SVG -->
+    <div class="relative w-full max-w-2xl mx-auto mb-12 fi fi-1">
+      <svg viewBox="0 0 500 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" style="filter:drop-shadow(0 8px 30px rgba(0,0,0,.15))">
+        <rect x="50" y="20" width="400" height="220" rx="12" fill="var(--c-term-bg)" stroke="var(--c-border)" stroke-width="1.5"/>
+        <rect x="50" y="20" width="400" height="30" rx="12" fill="var(--c-term-bar)"/>
+        <rect x="50" y="42" width="400" height="8" fill="var(--c-term-bar)"/>
+        <circle cx="70" cy="35" r="5" fill="#ef4444" opacity=".8"/><circle cx="86" cy="35" r="5" fill="#eab308" opacity=".8"/><circle cx="102" cy="35" r="5" fill="#22c55e" opacity=".8"/>
+        <text x="68" y="74" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-muted)">$</text>
+        <text x="82" y="74" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-green)">runtimebug build --your-idea</text>
+        <text x="68" y="98" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-text)">✓ Architecture designed</text>
+        <text x="68" y="118" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-text)">✓ Code shipped &amp; tested</text>
+        <text x="68" y="138" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-text)">✓ Deployed to production</text>
+        <text x="68" y="158" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-text)">✓ Zero runtime bugs 🪲</text>
+        <text x="68" y="186" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-green)">→ Your product is live.</text>
+        <text x="68" y="214" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--c-term-muted)">$</text>
+        <rect x="82" y="204" width="8" height="14" fill="var(--c-term-green)" opacity=".7"><animate attributeName="opacity" values=".7;0;.7" dur="1.1s" repeatCount="indefinite"/></rect>
+        <!-- Bug on terminal -->
+        <g transform="translate(390,22)"><ellipse cx="8" cy="7" rx="5" ry="4" fill="var(--c-term-green)" opacity=".3"/><circle cx="8" cy="3" r="2.5" fill="var(--c-term-green)" opacity=".3"/></g>
+        <!-- Decorative -->
+        <text x="30" y="130" font-family="JetBrains Mono,monospace" font-size="24" fill="var(--c-primary)" opacity=".06">{</text>
+        <text x="458" y="170" font-family="JetBrains Mono,monospace" font-size="24" fill="var(--c-accent)" opacity=".06">}</text>
+        <circle cx="25" cy="60" r="3" fill="var(--c-primary)" opacity=".12"/>
+        <circle cx="478" cy="220" r="3" fill="var(--c-accent)" opacity=".12"/>
+      </svg>
+    </div>
+
+    <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 fi fi-1">
+      I build software<br>
+      <span class="text-text">that </span>
+      <span class="text-primary relative">
+        ships
+        <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 8" fill="none"><path d="M0 4 Q50 0 100 4 Q150 8 200 4" stroke="var(--c-primary)" stroke-width="2" opacity=".4"/></svg>
+      </span>
+      <span class="text-text">.</span>
+    </h1>
+
+    <p class="text-text-dim text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light fi fi-2">
+      Full-stack development for startups and businesses that need things <span class="text-primary font-mono text-base">built right</span>
+      and <span class="text-accent font-mono text-base">delivered on time</span>.
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 fi fi-3">
+      <a href="#contact" class="cursor-pointer group px-8 py-3.5 bg-primary text-white font-medium text-sm rounded-lg hover:opacity-90 transition-all duration-100">
+        Start a project
+        <span class="inline-block group-hover:translate-x-1 transition-transform duration-100 ml-1">→</span>
+      </a>
+      <a href="#work" class="cursor-pointer px-8 py-3.5 bg-surface border border-border text-text-dim font-mono text-sm rounded-lg hover:border-border-h hover:text-text transition-all duration-100">
+        <span class="mr-2 opacity-50">$</span> view_work
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="relative py-24 md:py-32 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-4 mb-6 rv">
+      <span class="font-mono text-sm text-primary opacity-60">01</span>
+      <h2 class="text-3xl md:text-4xl font-bold">.services()</h2>
+      <div class="flex-1 h-px bg-border ml-4"></div>
+    </div>
+    <p class="text-text-dim mb-12 max-w-lg rv">What I bring to your project, end-to-end, from architecture to deploy.</p>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 rv">
+      <!-- Service 1 -->
+      <div class="cursor-pointer card group bg-surface border border-border rounded-xl p-7 hover:border-[rgba(var(--c-primary-rgb),.35)]">
+        <div class="w-11 h-11 bg-[rgba(var(--c-primary-rgb),.1)] rounded-lg flex items-center justify-center mb-5 text-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2 group-hover:text-primary transition-colors duration-100">Web Applications</h3>
+        <p class="text-sm text-text-dim leading-relaxed">Full-stack apps built with React, Next.js, Vue, or whatever fits your problem. Pixel-perfect UI with bulletproof backends.</p>
+      </div>
+      <!-- Service 2 -->
+      <div class="cursor-pointer card group bg-surface border border-border rounded-xl p-7 hover:border-[rgba(var(--c-accent-rgb),.35)]">
+        <div class="w-11 h-11 bg-[rgba(var(--c-accent-rgb),.1)] rounded-lg flex items-center justify-center mb-5 text-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2 group-hover:text-accent transition-colors duration-100">APIs & Backend</h3>
+        <p class="text-sm text-text-dim leading-relaxed">Scalable REST and GraphQL APIs. Auth, real-time features, third-party integrations. The plumbing that makes your product work.</p>
+      </div>
+      <!-- Service 3 -->
+      <div class="cursor-pointer card group bg-surface border border-border rounded-xl p-7 hover:border-[rgba(var(--c-primary-rgb),.35)]">
+        <div class="w-11 h-11 bg-[rgba(var(--c-primary-rgb),.1)] rounded-lg flex items-center justify-center mb-5 text-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93"/><path d="M8.24 9.93A4 4 0 0 1 12 2"/><circle cx="12" cy="12" r="1"/><path d="M17.6 15.4A8 8 0 0 0 20 10"/><path d="M4 10a8 8 0 0 0 2.4 5.4"/><path d="M12 20v-5"/><path d="M8 20h8"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2 group-hover:text-primary transition-colors duration-100">AI & LLM Integration</h3>
+        <p class="text-sm text-text-dim leading-relaxed">RAG pipelines, pgvector embeddings, agentic AI systems. Building intelligent features into real products.</p>
+      </div>
+      <!-- Service 4 -->
+      <div class="cursor-pointer card group bg-surface border border-border rounded-xl p-7 hover:border-warn/35">
+        <div class="w-11 h-11 bg-warn/10 rounded-lg flex items-center justify-center mb-5 text-warn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2 group-hover:text-warn transition-colors duration-100">DevOps & Infra</h3>
+        <p class="text-sm text-text-dim leading-relaxed">CI/CD, Docker, Kubernetes, AWS/GCP. I make sure your code ships to production reliably and stays up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK / PROJECTS -->
+<section id="work" class="relative py-24 md:py-32 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-4 mb-6 rv">
+      <span class="font-mono text-sm text-primary opacity-60">02</span>
+      <h2 class="text-3xl md:text-4xl font-bold">.work()</h2>
+      <div class="flex-1 h-px bg-border ml-4"></div>
+    </div>
+    <p class="text-text-dim mb-12 max-w-lg rv">Shipped products and tools, built for real users, real traffic.</p>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+      <!-- retroloop -->
+      <article class="cursor-pointer card group bg-surface border border-border rounded-xl overflow-hidden hover:border-[rgba(var(--c-primary-rgb),.3)] rv">
+        <div class="h-48 bg-[var(--c-term-bg)] flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 400 180" fill="none" class="w-[85%] h-auto">
+            <rect x="20" y="10" width="360" height="160" rx="8" fill="var(--c-term-bar)" stroke="var(--c-border)" stroke-width=".5"/>
+            <rect x="20" y="10" width="360" height="22" rx="8" fill="var(--c-term-bg)"/><rect x="20" y="26" width="360" height="6" fill="var(--c-term-bg)"/>
+            <circle cx="34" cy="21" r="3.5" fill="#ef4444" opacity=".6"/><circle cx="46" cy="21" r="3.5" fill="#eab308" opacity=".6"/><circle cx="58" cy="21" r="3.5" fill="#22c55e" opacity=".6"/>
+            <!-- Retro columns: Went Well / Improve / Actions -->
+            <rect x="40" y="44" width="105" height="14" rx="3" fill="var(--c-term-green)" opacity=".15"/>
+            <text x="54" y="54" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-term-green)" opacity=".6">Went Well</text>
+            <rect x="155" y="44" width="105" height="14" rx="3" fill="#eab308" opacity=".12"/>
+            <text x="172" y="54" font-family="ui-monospace,monospace" font-size="7" fill="#eab308" opacity=".6">Improve</text>
+            <rect x="270" y="44" width="105" height="14" rx="3" fill="var(--c-accent)" opacity=".12"/>
+            <text x="288" y="54" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-accent)" opacity=".6">Actions</text>
+            <!-- Sticky notes -->
+            <rect x="44" y="66" width="97" height="30" rx="3" fill="var(--c-term-bg)" stroke="var(--c-term-green)" stroke-width=".4" opacity=".6"/>
+            <rect x="52" y="74" width="50" height="3" rx="1" fill="var(--c-term-green)" opacity=".3"/>
+            <rect x="52" y="82" width="70" height="3" rx="1" fill="var(--c-term-muted)" opacity=".2"/>
+            <rect x="44" y="102" width="97" height="30" rx="3" fill="var(--c-term-bg)" stroke="var(--c-term-green)" stroke-width=".4" opacity=".6"/>
+            <rect x="52" y="110" width="60" height="3" rx="1" fill="var(--c-term-green)" opacity=".3"/>
+            <rect x="159" y="66" width="97" height="30" rx="3" fill="var(--c-term-bg)" stroke="#eab308" stroke-width=".4" opacity=".6"/>
+            <rect x="167" y="74" width="55" height="3" rx="1" fill="#eab308" opacity=".3"/>
+            <rect x="167" y="82" width="65" height="3" rx="1" fill="var(--c-term-muted)" opacity=".2"/>
+            <rect x="274" y="66" width="97" height="30" rx="3" fill="var(--c-term-bg)" stroke="var(--c-accent)" stroke-width=".4" opacity=".6"/>
+            <rect x="282" y="74" width="45" height="3" rx="1" fill="var(--c-accent)" opacity=".3"/>
+            <rect x="282" y="82" width="70" height="3" rx="1" fill="var(--c-term-muted)" opacity=".2"/>
+            <!-- Live cursors -->
+            <circle cx="130" cy="85" r="3" fill="var(--c-primary)" opacity=".5"/><circle cx="250" cy="100" r="3" fill="var(--c-accent)" opacity=".5"/>
+          </svg>
+        </div>
+        <div class="p-6 md:p-7">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-semibold group-hover:text-primary transition-colors duration-100">retroloop</h3>
+            <div class="flex gap-2.5 text-muted">
+              <a href="https://github.com/runtimebug/retroloop" target="_blank" class="cursor-pointer hover:text-primary transition-colors duration-100" title="GitHub"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+              <a href="https://retroloop.runtimebug.com" target="_blank" class="cursor-pointer hover:text-accent transition-colors duration-100" title="Live"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            </div>
+          </div>
+          <p class="text-text-dim text-sm leading-relaxed mb-5">Real-time collaborative sprint retrospective tool for agile teams. Live cursors, voting, and action items.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">TypeScript</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">Next.js</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">React</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">NestJS</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">WebSocket</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Docker</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Node.js</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- diff-hound -->
+      <article class="cursor-pointer card group bg-surface border border-border rounded-xl overflow-hidden hover:border-[rgba(var(--c-accent-rgb),.3)] rv rv-1">
+        <div class="h-48 bg-[var(--c-term-bg)] flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 400 180" fill="none" class="w-[85%] h-auto">
+            <rect x="40" y="20" width="320" height="140" rx="4" fill="var(--c-term-bar)" stroke="var(--c-border)" stroke-width=".5"/>
+            <text x="56" y="46" font-family="ui-monospace,monospace" font-size="10" fill="var(--c-term-muted)">$</text>
+            <text x="68" y="46" font-family="ui-monospace,monospace" font-size="10" fill="var(--c-term-green)">diff-hound review pr #42</text>
+            <text x="56" y="68" font-family="ui-monospace,monospace" font-size="9" fill="var(--c-term-text)">scanning 12 files...</text>
+            <text x="56" y="86" font-family="ui-monospace,monospace" font-size="9" fill="#ef4444" opacity=".7">- let data = fetchAll()</text>
+            <text x="56" y="100" font-family="ui-monospace,monospace" font-size="9" fill="var(--c-term-green)" opacity=".7">+ let data = fetchPaginated()</text>
+            <text x="56" y="120" font-family="ui-monospace,monospace" font-size="9" fill="var(--c-accent)">AI: potential N+1 query on L47</text>
+            <text x="56" y="136" font-family="ui-monospace,monospace" font-size="9" fill="var(--c-term-green)">✓ 3 suggestions posted</text>
+            <text x="56" y="152" font-family="ui-monospace,monospace" font-size="10" fill="var(--c-term-muted)">$</text>
+            <rect x="68" y="143" width="6" height="11" fill="var(--c-term-green)" opacity=".5"/>
+          </svg>
+        </div>
+        <div class="p-6 md:p-7">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-semibold group-hover:text-accent transition-colors duration-100">diff-hound</h3>
+            <div class="flex gap-2.5 text-muted">
+              <a href="https://github.com/runtimebug/diff-hound" target="_blank" class="cursor-pointer hover:text-primary transition-colors duration-100" title="GitHub"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+              <a href="https://www.npmjs.com/package/diff-hound" target="_blank" class="cursor-pointer hover:text-accent transition-colors duration-100" title="npm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            </div>
+          </div>
+          <p class="text-text-dim text-sm leading-relaxed mb-5">AI-powered code review bot for GitHub, GitLab, and Bitbucket. Catches bugs and suggests improvements automatically.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-accent-rgb),.08)] rounded-full text-xs font-mono text-accent border border-[rgba(var(--c-accent-rgb),.2)]">TypeScript</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-accent-rgb),.08)] rounded-full text-xs font-mono text-accent border border-[rgba(var(--c-accent-rgb),.2)]">OpenAI API</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-accent-rgb),.08)] rounded-full text-xs font-mono text-accent border border-[rgba(var(--c-accent-rgb),.2)]">Claude API</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-accent-rgb),.08)] rounded-full text-xs font-mono text-accent border border-[rgba(var(--c-accent-rgb),.2)]">Octokit</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Commander</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Vitest</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Node.js</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- jwtDebugger -->
+      <article class="cursor-pointer card group bg-surface border border-border rounded-xl overflow-hidden hover:border-[rgba(var(--c-primary-rgb),.3)] rv rv-1">
+        <div class="h-48 bg-[var(--c-term-bg)] flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 400 180" fill="none" class="w-[85%] h-auto">
+            <!-- JWT token visualization -->
+            <rect x="40" y="20" width="320" height="140" rx="8" fill="var(--c-term-bar)" stroke="var(--c-border)" stroke-width=".5"/>
+            <!-- Header section (red) -->
+            <text x="60" y="46" font-family="ui-monospace,monospace" font-size="7" fill="#ef4444" opacity=".5">HEADER</text>
+            <rect x="60" y="52" width="280" height="22" rx="3" fill="#ef4444" opacity=".08" stroke="#ef4444" stroke-width=".4" opacity=".3"/>
+            <text x="70" y="66" font-family="ui-monospace,monospace" font-size="8" fill="#ef4444" opacity=".5">eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9</text>
+            <!-- Payload section (accent) -->
+            <text x="60" y="90" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-accent)" opacity=".5">PAYLOAD</text>
+            <rect x="60" y="96" width="280" height="22" rx="3" fill="var(--c-accent)" opacity=".08" stroke="var(--c-accent)" stroke-width=".4" opacity=".3"/>
+            <text x="70" y="110" font-family="ui-monospace,monospace" font-size="8" fill="var(--c-accent)" opacity=".5">eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6</text>
+            <!-- Signature section (primary) -->
+            <text x="60" y="134" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-primary)" opacity=".5">SIGNATURE</text>
+            <rect x="60" y="138" width="140" height="12" rx="2" fill="var(--c-primary)" opacity=".08" stroke="var(--c-primary)" stroke-width=".4" opacity=".3"/>
+            <!-- Verified badge -->
+            <text x="280" y="148" font-family="ui-monospace,monospace" font-size="9" fill="var(--c-term-green)" opacity=".6">&#x2713; verified</text>
+            <!-- Lock icon -->
+            <rect x="330" y="30" width="16" height="12" rx="2" fill="none" stroke="var(--c-primary)" stroke-width=".8" opacity=".25"/>
+            <path d="M333 30 V26 Q338 20 343 26 V30" fill="none" stroke="var(--c-primary)" stroke-width=".8" opacity=".25"/>
+          </svg>
+        </div>
+        <div class="p-6 md:p-7">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-semibold group-hover:text-primary transition-colors duration-100">jwtDebugger</h3>
+            <div class="flex gap-2.5 text-muted">
+              <a href="https://github.com/runtimebug/jwtDebugger" target="_blank" class="cursor-pointer hover:text-primary transition-colors duration-100" title="GitHub"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+              <a href="https://jwt.runtimebug.com" target="_blank" class="cursor-pointer hover:text-accent transition-colors duration-100" title="Live"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            </div>
+          </div>
+          <p class="text-text-dim text-sm leading-relaxed mb-5">Privacy-first JWT debugger that runs entirely in your browser. Decode, verify, and sign tokens without sending data anywhere.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">TypeScript</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">React</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-primary-rgb),.08)] rounded-full text-xs font-mono text-primary border border-[rgba(var(--c-primary-rgb),.2)]">jose</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Vite</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Web Crypto</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- crdt-playground -->
+      <article class="cursor-pointer card group bg-surface border border-border rounded-xl overflow-hidden hover:border-warn/30 rv">
+        <div class="h-48 bg-[var(--c-term-bg)] flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 400 180" fill="none" class="w-[85%] h-auto">
+            <!-- Two editor panes side by side -->
+            <rect x="30" y="15" width="160" height="150" rx="6" fill="var(--c-term-bar)" stroke="var(--c-border)" stroke-width=".5"/>
+            <rect x="210" y="15" width="160" height="150" rx="6" fill="var(--c-term-bar)" stroke="var(--c-border)" stroke-width=".5"/>
+            <!-- Labels -->
+            <text x="80" y="32" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-term-muted)" text-anchor="middle">Peer A</text>
+            <text x="260" y="32" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-term-muted)" text-anchor="middle">Peer B</text>
+            <!-- Editor lines left -->
+            <rect x="40" y="42" width="90" height="4" rx="1" fill="var(--c-term-green)" opacity=".3"/>
+            <rect x="40" y="52" width="120" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <rect x="40" y="62" width="100" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <rect x="40" y="72" width="80" height="4" rx="1" fill="var(--c-accent)" opacity=".3"/>
+            <rect x="40" y="82" width="110" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <!-- Cursor left -->
+            <rect x="130" y="42" width="2" height="10" fill="var(--c-primary)" opacity=".7"/>
+            <!-- Editor lines right (synced) -->
+            <rect x="220" y="42" width="90" height="4" rx="1" fill="var(--c-term-green)" opacity=".3"/>
+            <rect x="220" y="52" width="120" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <rect x="220" y="62" width="100" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <rect x="220" y="72" width="80" height="4" rx="1" fill="var(--c-accent)" opacity=".3"/>
+            <rect x="220" y="82" width="110" height="4" rx="1" fill="var(--c-term-muted)" opacity=".15"/>
+            <!-- Cursor right -->
+            <rect x="300" y="72" width="2" height="10" fill="var(--c-accent)" opacity=".7"/>
+            <!-- Sync arrows -->
+            <path d="M195 70 L205 70" stroke="var(--c-term-green)" stroke-width="1.2" opacity=".4" stroke-dasharray="2 2"/>
+            <path d="M195 90 L205 90" stroke="var(--c-term-green)" stroke-width="1.2" opacity=".4" stroke-dasharray="2 2"/>
+            <!-- CRDT state -->
+            <text x="200" y="130" font-family="ui-monospace,monospace" font-size="8" fill="var(--c-term-green)" opacity=".4" text-anchor="middle">CRDT sync</text>
+            <text x="200" y="145" font-family="ui-monospace,monospace" font-size="7" fill="var(--c-term-muted)" opacity=".3" text-anchor="middle">convergence: 100%</text>
+          </svg>
+        </div>
+        <div class="p-6 md:p-7">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-lg font-semibold group-hover:text-warn transition-colors duration-100">crdt-playground</h3>
+            <div class="flex gap-2.5 text-muted">
+              <a href="https://github.com/runtimebug/crdt-playground" target="_blank" class="cursor-pointer hover:text-primary transition-colors duration-100" title="GitHub"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+              <a href="https://runtimebug.github.io/crdt-playground/" target="_blank" class="cursor-pointer hover:text-accent transition-colors duration-100" title="Live Demo"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            </div>
+          </div>
+          <p class="text-text-dim text-sm leading-relaxed mb-5">Interactive CRDT demo showing real-time collaborative editing with Yjs. Conflict-free replicated data types in action.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-warn-rgb),.08)] rounded-full text-xs font-mono text-warn border border-[rgba(var(--c-warn-rgb),.2)]">TypeScript</span>
+            <span class="px-2.5 py-1 bg-[rgba(var(--c-warn-rgb),.08)] rounded-full text-xs font-mono text-warn border border-[rgba(var(--c-warn-rgb),.2)]">Yjs</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">CRDT</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Vite</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Vitest</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="text-center mt-10 rv">
+      <a href="https://github.com/runtimebug" target="_blank" class="cursor-pointer inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-primary transition-colors duration-100 group">
+        view all on GitHub <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT + STATS -->
+<section id="about" class="relative py-24 md:py-32 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-4 mb-6 rv">
+      <span class="font-mono text-sm text-primary opacity-60">03</span>
+      <h2 class="text-3xl md:text-4xl font-bold">.about()</h2>
+      <div class="flex-1 h-px bg-border ml-4"></div>
+    </div>
+
+    <div class="grid md:grid-cols-5 gap-12 md:gap-16 items-start">
+      <div class="md:col-span-3 space-y-5 rv">
+        <p class="text-text-dim text-lg leading-relaxed">
+          I take projects from concept to production. Architecture, development, testing, deployment. You focus on your business, I handle the technical side.
+        </p>
+        <p class="text-text-dim leading-relaxed">
+          The name's a bit ironic. I spend most of my time <strong class="text-text font-medium">hunting bugs</strong>, not creating them. Every runtime error is a puzzle I enjoy solving, and I bring that same tenacity to every client project.
+        </p>
+        <p class="text-text-dim leading-relaxed">
+          Currently experimenting with building agentic AI systems, RAG pipelines with pgvector, and LLM-powered tooling. I work with startups and established companies alike: clean architecture, tested code, honest timelines, clear communication.
+        </p>
+
+        <!-- Status card -->
+        <div class="mt-6 p-5 bg-surface border border-border rounded-xl font-mono text-sm" style="box-shadow:var(--shadow)">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+            <span class="text-primary text-xs tracking-wider">SYSTEM STATUS</span>
+          </div>
+          <div class="space-y-1.5 text-text-dim text-xs">
+            <div><span class="text-muted">availability:</span> <span class="text-primary">Open for projects</span></div>
+            <div><span class="text-muted">response_time:</span> <span class="text-text">&lt; 24 hours</span></div>
+            <div><span class="text-muted">timezone:</span> <span class="text-text">Flexible / async-friendly</span></div>
+            <div><span class="text-muted">bugs_squashed:</span> <span class="text-text">∞</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="md:col-span-2 rv rv-1">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-5 bg-surface border border-border rounded-xl text-center">
+            <div class="text-2xl md:text-3xl font-bold font-mono text-primary">5+</div>
+            <div class="text-xs text-muted mt-1">Years shipping code</div>
+          </div>
+          <div class="p-5 bg-surface border border-border rounded-xl text-center">
+            <div class="text-2xl md:text-3xl font-bold font-mono text-primary">30+</div>
+            <div class="text-xs text-muted mt-1">Projects delivered</div>
+          </div>
+          <div class="p-5 bg-surface border border-border rounded-xl text-center">
+            <div class="text-2xl md:text-3xl font-bold font-mono text-primary">100%</div>
+            <div class="text-xs text-muted mt-1">Deadlines met</div>
+          </div>
+          <div class="p-5 bg-surface border border-border rounded-xl text-center">
+            <div class="text-2xl md:text-3xl font-bold font-mono text-primary">∞</div>
+            <div class="text-xs text-muted mt-1">Bugs squashed</div>
+          </div>
+        </div>
+
+        <!-- Tech stack -->
+        <div class="mt-4 p-5 bg-surface border border-border rounded-xl">
+          <div class="text-xs text-muted font-mono mb-3">tech_stack[]</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">TypeScript</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">React</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Next.js</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">NestJS</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Node.js</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Python</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Go</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Rust</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">PostgreSQL</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">pgvector</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">OpenAI API</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Claude API</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">RAG</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">LLMs</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">WebSocket</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Vite</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">Docker</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">AWS</span>
+            <span class="px-2.5 py-1 bg-bg rounded-full text-xs font-mono text-text-dim border border-border">K8s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / CTA -->
+<section id="contact" class="relative py-24 md:py-32 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-4 mb-6 rv">
+      <span class="font-mono text-sm text-primary opacity-60">04</span>
+      <h2 class="text-3xl md:text-4xl font-bold">.hire()</h2>
+      <div class="flex-1 h-px bg-border ml-4"></div>
+    </div>
+
+    <div class="max-w-2xl mx-auto rv">
+      <!-- CTA card -->
+      <div class="bg-surface border border-border rounded-xl p-8 md:p-12 text-center" style="box-shadow:var(--shadow)">
+        <!-- Envelope SVG -->
+        <div class="w-full max-w-xs mx-auto mb-8">
+          <svg viewBox="0 0 300 100" fill="none" class="w-full h-auto">
+            <rect x="60" y="10" width="180" height="80" rx="8" fill="var(--c-term-bg)" stroke="var(--c-border)" stroke-width="1"/>
+            <path d="M60 18 L150 60 L240 18" stroke="var(--c-border)" stroke-width="1" fill="none"/>
+            <path d="M248 32 Q265 28 275 38" stroke="var(--c-primary)" stroke-width="1" opacity=".3" fill="none"/>
+            <path d="M252 26 Q272 20 285 34" stroke="var(--c-primary)" stroke-width="1" opacity=".2" fill="none"/>
+            <text x="150" y="68" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="18" fill="var(--c-term-green)" opacity=".12">@</text>
+          </svg>
+        </div>
+
+        <h3 class="text-2xl md:text-3xl font-bold mb-3">Let's build something great.</h3>
+        <p class="text-text-dim mb-8 text-base">
+          Have a project in mind? Need a technical partner?<br>
+          <span class="text-primary font-mono text-sm">I typically respond within 24 hours.</span>
+        </p>
+
+        <div class="flex items-center justify-center gap-6 text-muted">
+          <a href="https://github.com/runtimebug" target="_blank" class="cursor-pointer hover:text-primary transition-colors duration-100" title="GitHub">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/anwarmeqor" target="_blank" class="cursor-pointer hover:text-accent transition-colors duration-100" title="LinkedIn">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="https://twitter.com/runtimebug" target="_blank" class="cursor-pointer hover:text-text transition-colors duration-100" title="X / Twitter">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-border py-8 px-6">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <p class="font-mono text-xs text-muted">
+      <span class="text-primary opacity-60">&gt;_</span> designed & built by <span class="text-text-dim">runtimebug</span>
+    </p>
+    <p class="font-mono text-xs text-muted">// some bugs were squashed in the making of this site</p>
+  </div>
+</footer>
+
+<script src="js/theme.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/bug-game.js"></script>
+<script>BugGame.init();</script>
+</body>
+</html>

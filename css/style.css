@@ -1,0 +1,50 @@
+/* ---- BASE ---- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+::selection{background:rgba(var(--c-primary-rgb),.2);color:var(--c-text)}
+html{scroll-padding-top:80px}
+
+/* Grid BG */
+.grid-bg{
+  background-image:linear-gradient(var(--c-border) 1px,transparent 1px),linear-gradient(90deg,var(--c-border) 1px,transparent 1px);
+  background-size:60px 60px;opacity:.25;
+}
+
+/* Glitch */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+.glitch::before{animation:g1 3s infinite linear alternate-reverse;clip-path:inset(0 0 65% 0);color:var(--c-accent)}
+.glitch::after{animation:g2 3s infinite linear alternate-reverse;clip-path:inset(65% 0 0 0);color:var(--c-warn)}
+@keyframes g1{0%,90%,100%{transform:translate(0)}92%{transform:translate(2px,-1px)}94%{transform:translate(-2px,1px)}96%{transform:translate(1px,0)}}
+@keyframes g2{0%,90%,100%{transform:translate(0)}91%{transform:translate(-1px,1px)}93%{transform:translate(2px,-1px)}95%{transform:translate(-1px,0)}}
+
+/* Particles */
+.particle{position:absolute;border-radius:50%;pointer-events:none}
+.p1{width:4px;height:4px;background:var(--c-primary);opacity:.3;top:20%;left:10%;animation:f1 8s ease-in-out infinite}
+.p2{width:3px;height:3px;background:var(--c-accent);opacity:.2;top:60%;right:15%;animation:f2 10s ease-in-out infinite}
+.p3{width:5px;height:5px;background:var(--c-warn);opacity:.15;top:40%;left:80%;animation:f1 12s ease-in-out infinite reverse}
+.p4{width:3px;height:3px;background:var(--c-primary);opacity:.2;top:75%;left:25%;animation:f2 9s ease-in-out infinite reverse}
+@keyframes f1{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,-60px)}}
+@keyframes f2{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-25px)}}
+
+/* Fade in */
+.fi{opacity:0;transform:translateY(20px);animation:fi .8s ease-out forwards}
+.fi-1{animation-delay:.15s}.fi-2{animation-delay:.3s}.fi-3{animation-delay:.45s}
+@keyframes fi{to{opacity:1;transform:none}}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.rv-1{transition-delay:.12s}
+.rv.show{opacity:1;transform:none}
+
+/* Cards */
+.card{transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+
+/* Theme toggle */
+.theme-pill{width:40px;height:22px;border-radius:11px;background:var(--c-border);border:1px solid var(--c-border-h);cursor:pointer;position:relative;transition:all .15s;padding:0}
+.theme-pill .dot{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--c-warn);transition:all .15s}
+html.dark .theme-pill .dot{transform:translateX(18px);background:var(--c-accent)}
+@media(prefers-color-scheme:dark){html:not(.light) .theme-pill .dot{transform:translateX(18px);background:var(--c-accent)}}
+
+/* Responsive */
+@media(max-width:768px){.particle{display:none}.grid-bg{background-size:40px 40px}}
